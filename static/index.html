@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DataFinder · trouvez des datasets</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f2f4f6;
+        --sheet: #ffffff;
+        --ink: #1b2a41;
+        --muted: #5b6b80;
+        --rule: #cbd5e0;
+        --teal: #0f766e;
+        --teal-dark: #0b5a54;
+        --marker: #fbe38e;
+        --error: #a3261b;
+        --display: "Bricolage Grotesque", "Segoe UI", sans-serif;
+        --body: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 17px/1.55 var(--body);
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--teal);
+        outline-offset: 2px;
+        border-radius: 3px;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* ---------- En-tête ---------- */
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 26px 0 0;
+      }
+      .logo {
+        font: 800 1.25rem/1 var(--display);
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .logo span {
+        display: inline-block;
+        width: 0.55em;
+        height: 0.55em;
+        background: var(--teal);
+        margin-left: 3px;
+        border-radius: 1px;
+      }
+      .top p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      /* ---------- La phrase de recherche ---------- */
+      .ask {
+        padding: 64px 0 28px;
+      }
+      .sentence {
+        font: 600 clamp(1.7rem, 4.2vw, 2.85rem)/1.35 var(--display);
+        letter-spacing: -0.025em;
+        margin: 0;
+        max-width: 30ch;
+      }
+      .sentence .blank {
+        font: inherit;
+        color: var(--teal);
+        background: transparent;
+        border: 0;
+        border-bottom: 3px solid var(--ink);
+        border-radius: 0;
+        padding: 0 4px;
+        margin: 0 2px;
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+      }
+      .sentence select.blank {
+        padding-right: 1.1em;
+        background:
+          linear-gradient(45deg, transparent 50%, var(--ink) 50%) right 0.45em
+            top 58% / 0.3em 0.3em no-repeat,
+          linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right 0.15em
+            top 58% / 0.3em 0.3em no-repeat;
+      }
+      .sentence input.blank {
+        cursor: text;
+        max-width: 100%;
+        min-width: 7ch;
+      }
+      .measure {
+        position: absolute;
+        visibility: hidden;
+        white-space: pre;
+        font: 600 clamp(1.7rem, 4.2vw, 2.85rem)/1.35 var(--display);
+        letter-spacing: -0.025em;
+      }
+      .sentence input.blank::placeholder {
+        color: #9aa8b8;
+      }
+      .sentence .blank:focus-visible {
+        outline: none;
+        border-bottom-color: var(--teal);
+        background-color: #e3efed;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px 28px;
+        margin-top: 30px;
+      }
+      .go {
+        font: 700 1.05rem/1 var(--body);
+        background: var(--ink);
+        color: #fff;
+        border: 0;
+        cursor: pointer;
+        padding: 16px 28px;
+        border-radius: 4px;
+      }
+      .go:hover {
+        background: #2a3d5a;
+      }
+      .go:disabled {
+        opacity: 0.6;
+        cursor: progress;
+      }
+      .switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .switch input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--teal);
+      }
+      .switch[hidden] {
+        display: none;
+      }
+      details.more {
+        font-size: 0.95rem;
+      }
+      details.more summary {
+        cursor: pointer;
+        color: var(--muted);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      details.more[open] summary {
+        margin-bottom: 10px;
+      }
+      details.more input {
+        font: inherit;
+        padding: 8px 10px;
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        background: var(--sheet);
+        width: 220px;
+      }
+      details.more label {
+        display: block;
+        color: var(--muted);
+        font-size: 0.88rem;
+        margin-bottom: 4px;
+      }
+
+      .sources {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 22px;
+        font-size: 0.95rem;
+      }
+      .sources > span {
+        color: var(--muted);
+        margin-right: 4px;
+      }
+      .chip {
+        position: relative;
+      }
+      .chip input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .chip label {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1.5px solid var(--rule);
+        border-radius: 999px;
+        cursor: pointer;
+        background: var(--sheet);
+        user-select: none;
+      }
+      .chip input:checked + label {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: #fff;
+      }
+      .chip input:focus-visible + label {
+        outline: 3px solid var(--teal);
+        outline-offset: 2px;
+      }
+      .chip input:disabled + label {
+        cursor: not-allowed;
+        color: #9aa8b8;
+        background: transparent;
+        border-style: dashed;
+      }
+
+      /* ---------- Résultats ---------- */
+      .status {
+        border-top: 2px solid var(--ink);
+        padding: 14px 0;
+        min-height: 3.2em;
+        font-size: 0.98rem;
+      }
+      .status .count {
+        font: 600 1.15rem/1.3 var(--display);
+      }
+      .status .understood {
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .status .warn {
+        color: var(--error);
+        margin-top: 4px;
+        font-size: 0.92rem;
+      }
+
+      .examples {
+        padding: 6px 0 60px;
+        color: var(--muted);
+      }
+      .examples button {
+        font: inherit;
+        color: var(--ink);
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        text-decoration-color: var(--rule);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+      }
+      .examples button:hover {
+        text-decoration-color: var(--teal);
+      }
+      .examples ul {
+        list-style: none;
+        padding: 0;
+        margin: 10px 0 0;
+        display: grid;
+        gap: 8px;
+      }
+
+      ol.results {
+        list-style: none;
+        margin: 0;
+        padding: 0 0 80px;
+      }
+      .entry {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 6px 28px;
+        padding: 22px 0;
+        border-top: 1px solid var(--rule);
+      }
+      .entry:first-child {
+        border-top: 0;
+      }
+      .ledger {
+        font-size: 0.85rem;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+      .ledger strong {
+        display: block;
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 0.92rem;
+        margin-bottom: 4px;
+      }
+      .ledger .lic {
+        display: block;
+      }
+      .ledger .lic.none {
+        color: var(--error);
+      }
+      .entry h2 {
+        font: 600 1.28rem/1.3 var(--display);
+        letter-spacing: -0.01em;
+        margin: 0 0 6px;
+        overflow-wrap: anywhere;
+      }
+      .entry h2 a {
+        text-decoration: none;
+      }
+      .entry h2 a:hover {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+      }
+      .entry .desc {
+        margin: 0 0 8px;
+        max-width: 68ch;
+        color: #2e3b50;
+      }
+      .entry .facts {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin: 0 0 12px;
+      }
+      mark {
+        background: var(--marker);
+        color: inherit;
+        padding: 0 1px;
+        border-radius: 2px;
+      }
+
+      .acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        align-items: center;
+      }
+      .acts a,
+      .acts button {
+        font: 700 0.95rem/1 var(--body);
+        color: var(--teal);
+        background: none;
+        border: 0;
+        padding: 4px 0;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1.5px;
+      }
+      .acts a:hover,
+      .acts button:hover {
+        color: var(--teal-dark);
+      }
+      .acts .primary {
+        color: #fff;
+        background: var(--teal);
+        text-decoration: none;
+        padding: 9px 16px;
+        border-radius: 4px;
+      }
+      .acts .primary:hover {
+        background: var(--teal-dark);
+        color: #fff;
+      }
+
+      .panel {
+        margin-top: 14px;
+        font-size: 0.92rem;
+      }
+      .panel .head {
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .panel ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: 300px;
+        overflow: auto;
+        background: var(--sheet);
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+      }
+      .panel li {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 7px 12px;
+        border-top: 1px solid #e6ebf0;
+      }
+      .panel li:first-child {
+        border-top: 0;
+      }
+      .panel li a {
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .panel .size {
+        color: var(--muted);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .panel.error {
+        color: var(--error);
+      }
+
+      .loading {
+        animation: breathe 1.2s ease-in-out infinite;
+      }
+      @keyframes breathe {
+        50% {
+          opacity: 0.45;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .loading {
+          animation: none;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .ask {
+          padding-top: 40px;
+        }
+        .top p {
+          display: none;
+        }
+        .entry {
+          grid-template-columns: 1fr;
+        }
+        .ledger strong {
+          display: inline;
+          margin-right: 8px;
+        }
+        .ledger .lic {
+          display: inline;
+        }
+        .sentence input.blank {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <a class="logo" href="/">mi-Findr<span aria-hidden="true"></span></a>
+        <p>Trouvez facilement les datasets dont vous avez besoin</p>
+      </header>
+
+      <form class="ask" id="ask" autocomplete="off">
+        <p class="sentence">
+          Je cherche
+          <select class="blank" id="type" aria-label="Type de données">
+            <option value="tous">des données</option>
+            <option value="images">des images</option>
+            <option value="texte">du texte</option>
+            <option value="tableau">des tableaux</option>
+            <option value="audio">de l'audio</option>
+            <option value="video">des vidéos</option>
+          </select>
+          sur
+          <input
+            class="blank"
+            id="q"
+            type="text"
+            placeholder="le manioc"
+            aria-label="Sujet ou mots-clés"
+            required
+            minlength="2"
+          />
+          et je veux
+          <select
+            class="blank"
+            id="output"
+            aria-label="Ce que je veux recevoir"
+          >
+            <option value="liens">les liens</option>
+            <option value="fichiers">les fichiers</option>
+            <option value="zip">un ZIP</option></select
+          >.
+        </p>
+
+        <div class="sources" id="sources" role="group" aria-label="Où chercher">
+          <span>Chercher dans</span>
+        </div>
+
+        <div class="controls">
+          <button class="go" id="go" type="submit">Trouver des datasets</button>
+          <label class="switch" id="ai-switch" hidden>
+            <input type="checkbox" id="ai" checked /> Laisser l'IA reformuler ma
+            demande
+          </label>
+          <details class="more">
+            <summary>Filtrer par extension</summary>
+            <label for="ext">Garder seulement ces fichiers</label>
+            <input id="ext" type="text" placeholder="csv, json, jpg" />
+          </details>
+        </div>
+      </form>
+
+      <section aria-live="polite">
+        <div class="status" id="status"></div>
+        <div class="examples" id="examples">
+          Pas d'idée ? Essayez :
+          <ul>
+            <li>
+              <button
+                type="button"
+                data-q="feuilles de manioc malades"
+                data-t="images"
+              >
+                des images de feuilles de manioc malades
+              </button>
+            </li>
+            <li>
+              <button type="button" data-q="Swahili speech" data-t="audio">
+                des enregistrements de parole en swahili
+              </button>
+            </li>
+            <li>
+              <button type="button" data-q="crop yield Kenya" data-t="tableau">
+                des rendements agricoles au Kenya, en tableau
+              </button>
+            </li>
+          </ul>
+        </div>
+        <ol class="results" id="results"></ol>
+      </section>
+    </div>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const TYPE_LABEL = {
+        images: "images",
+        texte: "texte",
+        tableau: "tableaux",
+        audio: "audio",
+        video: "vidéo",
+      };
+      let SOURCE_LABEL = {};
+
+      function formatSize(bytes) {
+        if (!bytes) return "";
+        const u = ["o", "Ko", "Mo", "Go", "To"];
+        let i = 0,
+          n = bytes;
+        while (n >= 1024 && i < u.length - 1) {
+          n /= 1024;
+          i++;
+        }
+        return `${n.toLocaleString("fr-FR", { maximumFractionDigits: n < 10 && i ? 1 : 0 })} ${u[i]}`;
+      }
+
+      async function api(path, params = {}) {
+        const res = await fetch(`${path}?${new URLSearchParams(params)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok)
+          throw new Error(
+            typeof data.detail === "string"
+              ? data.detail
+              : `Erreur ${res.status} du serveur.`,
+          );
+        return data;
+      }
+
+      // Les blancs de la phrase prennent la largeur de leur texte
+      const measure = Object.assign(document.createElement("span"), {
+        className: "measure",
+        ariaHidden: "true",
+      });
+      document.body.appendChild(measure);
+      function textWidth(text) {
+        measure.textContent = text;
+        return measure.getBoundingClientRect().width;
+      }
+      function fitInput() {
+        const q = $("#q");
+        const em = parseFloat(getComputedStyle(q).fontSize);
+        q.style.width = `${Math.ceil(textWidth(q.value || q.placeholder) + em * 1.0)}px`;
+        for (const sel of document.querySelectorAll(".sentence select")) {
+          sel.style.width = `${Math.ceil(textWidth(sel.options[sel.selectedIndex].text) + em * 1.35)}px`;
+        }
+      }
+      $("#q").addEventListener("input", fitInput);
+      document
+        .querySelectorAll(".sentence select")
+        .forEach((s) => s.addEventListener("change", fitInput));
+      document.fonts?.ready.then(fitInput);
+
+      async function init() {
+        fitInput();
+        try {
+          const [sources, cfg] = await Promise.all([
+            api("/api/sources"),
+            api("/api/config"),
+          ]);
+          const box = $("#sources");
+          for (const s of sources) {
+            SOURCE_LABEL[s.name] = s.label;
+            const id = `src-${s.name}`;
+            const chip = document.createElement("span");
+            chip.className = "chip";
+            chip.innerHTML = `<input type="checkbox" id="${id}" value="${esc(s.name)}" ${s.available ? "checked" : "disabled"}>
+        <label for="${id}" ${s.available ? "" : `title="${esc(s.hint)}"`}>${esc(s.label)}${s.available ? "" : " (clé manquante)"}</label>`;
+            box.appendChild(chip);
+          }
+          $("#ai-switch").hidden = !cfg.ai_enabled;
+        } catch (e) {
+          setStatus(
+            `<div class="warn">Le serveur ne répond pas. Vérifiez qu'il est lancé avec uvicorn.</div>`,
+          );
+        }
+      }
+
+      function setStatus(html) {
+        $("#status").innerHTML = html;
+      }
+
+      $("#examples").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-q]");
+        if (!b) return;
+        $("#q").value = b.dataset.q;
+        $("#type").value = b.dataset.t;
+        fitInput();
+        $("#ask").requestSubmit();
+      });
+
+      $("#ask").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const sources = [
+          ...document.querySelectorAll("#sources input:checked"),
+        ].map((c) => c.value);
+        if (!sources.length) {
+          setStatus(
+            `<div class="warn">Choisissez au moins un endroit où chercher.</div>`,
+          );
+          return;
+        }
+
+        $("#go").disabled = true;
+        $("#examples").hidden = true;
+        $("#results").innerHTML = "";
+        setStatus(
+          `<div class="count loading">Recherche dans ${sources.map((s) => esc(SOURCE_LABEL[s] || s)).join(", ")}…</div>`,
+        );
+        try {
+          const params = {
+            q: $("#q").value.trim(),
+            type: $("#type").value,
+            sources: sources.join(","),
+          };
+          if ($("#ai-switch").hidden || !$("#ai").checked) params.ai = "false";
+          const data = await api("/api/search", params);
+          renderStatus(data);
+          if (data.type !== params.type) {
+            $("#type").value = data.type;
+            fitInput();
+          } // type deviné par l'IA
+          const words = (data.query_used || "")
+            .split(/\s+/)
+            .filter((w) => /^[\p{L}\p{N}-]{3,}$/u.test(w));
+          data.results.forEach((d) =>
+            $("#results").appendChild(renderEntry(d, words)),
+          );
+        } catch (err) {
+          setStatus(`<div class="warn">${esc(err.message)}</div>`);
+        } finally {
+          $("#go").disabled = false;
+        }
+      });
+
+      function renderStatus(data) {
+        const n = data.results.length;
+        let html = `<div class="count">${n === 0 ? "Aucun dataset trouvé" : n === 1 ? "1 résultat" : `${n} résultats`}</div>`;
+        if (data.interpreted) {
+          const t =
+            data.type !== "tous" ? `, type ${esc(TYPE_LABEL[data.type])}` : "";
+          html += `<div class="understood">Recherché comme « ${esc(data.query_used)} »${t}. ${esc(data.interpreted.note)}</div>`;
+        }
+        if (n === 0)
+          html += `<div class="understood">Essayez des mots-clés en anglais, plus courts, ou un autre type de données.</div>`;
+        for (const [src, msg] of Object.entries(data.errors || {}))
+          html += `<div class="warn">${esc(SOURCE_LABEL[src] || src)} : ${esc(msg)}</div>`;
+        setStatus(html);
+      }
+
+      function highlight(text, words) {
+        let out = esc(text);
+        if (!words.length) return out;
+        const re = new RegExp(
+          `(${words.map((w) => w.replace(/[-]/g, "\\-")).join("|")})`,
+          "giu",
+        );
+        return out.replace(re, "<mark>$1</mark>");
+      }
+
+      function fmtDate(value) {
+        const date = value ? new Date(value) : null;
+        if (!date || isNaN(date)) return "";
+        return `mis à jour en ${date.toLocaleDateString("fr-FR", { year: "numeric", month: "long" })}`;
+      }
+
+      function renderEntry(d, words) {
+        const li = document.createElement("li");
+        li.className = "entry";
+        const isWeb = !d.downloadable;
+        const output = $("#output").value;
+
+        const facts = [
+          ...d.modalities.map((m) => TYPE_LABEL[m] || m),
+          d.formats.length
+            ? d.formats
+                .slice(0, 6)
+                .map((f) => "." + f)
+                .join(" ")
+            : "",
+          d.size_bytes ? formatSize(d.size_bytes) : "",
+          d.downloads != null
+            ? `${d.downloads.toLocaleString("fr-FR")} téléchargements`
+            : "",
+          fmtDate(d.updated),
+        ]
+          .filter(Boolean)
+          .join(", ");
+
+        let acts = "";
+        if (isWeb) {
+          acts = d.direct_file
+            ? `<a class="primary" href="${esc(d.url)}" target="_blank" rel="noopener">Télécharger le fichier</a>`
+            : `<a href="${esc(d.url)}" target="_blank" rel="noopener">Ouvrir la page</a>`;
+        } else {
+          const filesBtn = `<button type="button" data-act="files" class="${output === "fichiers" ? "primary" : ""}">Voir les fichiers</button>`;
+          const zipBtn = `<button type="button" data-act="zip" class="${output === "zip" ? "primary" : ""}">Télécharger en ZIP</button>`;
+          const pageLink = `<a href="${esc(d.url)}" target="_blank" rel="noopener">Ouvrir la page</a>`;
+          acts =
+            output === "zip"
+              ? zipBtn + filesBtn + pageLink
+              : output === "fichiers"
+                ? filesBtn + zipBtn + pageLink
+                : pageLink + filesBtn + zipBtn;
+        }
+
+        li.innerHTML = `
+    <div class="ledger">
+      <strong>${esc(SOURCE_LABEL[d.source] || d.source)}</strong>
+      ${
+        isWeb
+          ? `<span class="lic">Résultat web, licence à vérifier</span>`
+          : d.license
+            ? `<span class="lic">Licence ${esc(d.license)}</span>`
+            : `<span class="lic none">Licence non indiquée</span>`
+      }
+    </div>
+    <div>
+      <h2><a href="${esc(d.url)}" target="_blank" rel="noopener">${highlight(d.title, words)}</a></h2>
+      ${d.description ? `<p class="desc">${highlight(d.description, words)}</p>` : ""}
+      ${facts ? `<p class="facts">${esc(facts)}</p>` : ""}
+      <div class="acts">${acts}</div>
+      <div class="zone"></div>
+    </div>`;
+
+        li.querySelector('[data-act="files"]')?.addEventListener("click", () =>
+          showFiles(d, li),
+        );
+        li.querySelector('[data-act="zip"]')?.addEventListener("click", () =>
+          downloadZip(d, li),
+        );
+        return li;
+      }
+
+      function fileParams(d) {
+        const p = { source: d.source, id: d.id };
+        const ext = $("#ext").value.trim();
+        if (ext) p.ext = ext;
+        return p;
+      }
+
+      async function showFiles(d, li) {
+        const zone = li.querySelector(".zone");
+        zone.innerHTML = `<div class="panel loading">Lecture de la liste des fichiers…</div>`;
+        try {
+          const data = await api("/api/files", fileParams(d));
+          if (!data.files.length) {
+            zone.innerHTML = `<div class="panel">Aucun fichier ne correspond. Videz le filtre d'extension pour tout voir.</div>`;
+            return;
+          }
+          zone.innerHTML = `
+      <div class="panel">
+        <div class="head">${data.files.length} fichier${data.files.length > 1 ? "s" : ""}, ${formatSize(data.total_bytes) || "taille inconnue"}${data.truncated ? " (liste raccourcie)" : ""}</div>
+        <ul>${data.files.map((f) => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a><span class="size">${formatSize(f.size)}</span></li>`).join("")}</ul>
+      </div>`;
+        } catch (err) {
+          zone.innerHTML = `<div class="panel error">${esc(err.message)}</div>`;
+        }
+      }
+
+      async function downloadZip(d, li) {
+        const zone = li.querySelector(".zone");
+        zone.innerHTML = `<div class="panel loading">Calcul de la taille…</div>`;
+        try {
+          const data = await api("/api/files", fileParams(d));
+          if (!data.files.length) {
+            zone.innerHTML = `<div class="panel">Aucun fichier à mettre dans le ZIP avec ce filtre.</div>`;
+            return;
+          }
+          if (data.total_bytes > data.zip_limit_bytes) {
+            zone.innerHTML = `<div class="panel error">Ce dataset fait ${formatSize(data.total_bytes)}, plus que la limite de ${formatSize(data.zip_limit_bytes)} pour un ZIP.
+        Filtrez par extension ou téléchargez les fichiers un par un avec « Voir les fichiers ».</div>`;
+            return;
+          }
+          zone.innerHTML = `<div class="panel">Préparation du ZIP : ${data.files.length} fichier${data.files.length > 1 ? "s" : ""}, ${formatSize(data.total_bytes) || "taille inconnue"}. Le téléchargement démarre dès qu'il est prêt.</div>`;
+          const p = fileParams(d);
+          if (d.license) p.license = d.license;
+          window.location.href = `/api/zip?${new URLSearchParams(p)}`;
+        } catch (err) {
+          zone.innerHTML = `<div class="panel error">${esc(err.message)}</div>`;
+        }
+      }
+
+      init();
+    </script>
+  </body>
+</html>
