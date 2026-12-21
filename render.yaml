@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: mi-findr
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: MAX_ZIP_MB
+        value: "1000"
+      - key: SERPAPI_API_KEY
+        sync: false
+      - key: BRAVE_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: HF_TOKEN
+        sync: false
